@@ -1,0 +1,63 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-cubcadet_dev}
+      MYSQL_DATABASE: cubcadet
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--password=${MYSQL_ROOT_PASSWORD:-cubcadet_dev}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    volumes:
+      - ./qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:6333/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    restart: unless-stopped
+    command: uvicorn cubcadet.api.app:app --host 0.0.0.0 --port 8000
+    env_file: .env
+    environment:
+      CUBCADET_QDRANT_URL: http://qdrant:6333
+      CUBCADET_DB_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-cubcadet_dev}@mysql:3306/cubcadet
+    depends_on:
+      mysql:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+
+  ui:
+    build: .
+    restart: unless-stopped
+    command: python src/cubcadet/ui/app.py
+    env_file: .env
+    environment:
+      CUBCADET_API_BASE_URL: http://api:8000
+      CUBCADET_UI_HOST: "0.0.0.0"
+    depends_on:
+      - api
+
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - ui
+
+volumes:
+  mysql_data:

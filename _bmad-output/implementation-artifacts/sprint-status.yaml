@@ -1,0 +1,76 @@
+# Sprint Status — Cub Cadet AI Maintenance Assistant
+# Last updated: 2026-06-25 (epics 6+7 marked done; accessory recommendation relevance fix)
+#
+# STATUS DEFINITIONS:
+#   backlog       — story defined, not yet started
+#   ready-for-dev — story file written, ready for dev agent
+#   in-progress   — dev agent is actively implementing
+#   done          — implementation complete, code-reviewed
+#
+# EPIC STATUS DEFINITIONS:
+#   backlog       — no stories started
+#   in-progress   — at least one story started or in progress
+#   done          — all stories done
+
+development_status:
+
+  # ── Phase 1: Data Foundation ─────────────────────────────────────────────
+  epic-1: done
+
+  1-1-database-schema: done     # SQLAlchemy models: Product, ProductSpec, Manual, ScrapeLog
+  1-2-web-scraper: done         # Playwright catalog scraper — incremental, spec/manual extraction
+  1-3-pdf-downloader: done      # httpx direct + Playwright fallback for safety-modal PDFs
+  1-4-pdf-preprocessor: done    # TOC-based EN extraction (trilingual) + Docling JSON output
+  1-5-cli-pipeline: done        # cubcadet CLI: db init, scrape, download, preprocess, index, pipeline
+
+  # ── Phase 2: RAG Core ────────────────────────────────────────────────────
+  epic-2: in-progress
+
+  2-1-hierarchical-chunking: done       # chunker.py — Docling JSON → Chunk objects
+  2-2-vector-indexing: done             # indexer.py — BAAI/bge-base-en-v1.5 dense index
+  2-3-bm25-sparse-index: done           # sparse vectors with Qdrant/bm25 + IDF modifier
+  2-4-hybrid-retrieval: done            # retriever.py — RRF fusion, model filter
+  2-5-rag-eval-harness: ready-for-dev   # 20 queries, phrase-based Recall@5
+  2-6-enhanced-rag-eval: ready-for-dev  # MRR@5 + LLM-as-judge faithfulness scoring
+
+  # ── Phase 3: Chat MVP ────────────────────────────────────────────────────
+  epic-3: done
+
+  3-1-langgraph-agent: done     # LangGraph agent + FastAPI SSE endpoint; models upgraded to sonnet-4-6
+  3-2-gradio-chat-ui: done      # Gradio UI; respond() evolved to (msg, history, model, thread_id) → (text, thread_id)
+  3-3-session-context: done     # implemented as part of 3-2 (history + model_name in gr.State)
+  3-4-source-citation: done     # inline [N] citations + PDF-linked references block
+  3-5-langsmith-observability: done
+
+  # ── Phase 4: Agentic Flows ───────────────────────────────────────────────
+  epic-4: done
+
+  4-1-troubleshooting-flow: done    # interrupt()-based two-step flow; MemorySaver; thread_id in API + UI
+  # 4-2-multi-model-fleet: out-of-scope (removed 2026-06-24)
+
+  # ── Phase 5: AWS Deployment ──────────────────────────────────────────────
+  epic-5: backlog
+
+  5-1-docker-compose: done      # Dockerfile, compose, nginx, dual-mode Qdrant
+  5-2-terraform-ec2: done       # EC2 + SG + EIP + deploy.sh
+  5-3-demo-polish: ready-for-dev
+
+  # ── Phase 6: Accessory Catalog Pipeline ──────────────────────────────────
+  epic-6: done
+
+  6-1-accessory-db-model-and-config: done         # Accessory SQLAlchemy model + accessories_collection config
+  6-2-accessory-scraper-and-cli-command: done      # AccessoryScraper + scrape-accessories CLI
+  6-3-accessory-indexer-and-cli-command: done      # AccessoryIndexer + index-accessories CLI
+  6-4-accessory-retriever: done                    # AccessoryRetriever hybrid search (dense+sparse, RRF)
+
+  epic-6-retrospective: optional
+
+  # ── Phase 7: Accessory Recommendations in Chat ───────────────────────────
+  epic-7: done
+
+  7-1-agentstate-extensions-and-generate-response-refactor: done  # AgentState 3 new fields + generate_response refactor
+  7-2-troubleshooting-flow-refactor: done                         # troubleshooting_flow same state pattern
+  7-3-find-accessories-node: done                                 # find_accessories node + relevance threshold fix
+  7-4-assemble-message-node-and-graph-rewiring: done              # assemble_message + graph rewiring + SSE update
+
+  epic-7-retrospective: optional

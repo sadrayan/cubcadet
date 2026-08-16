@@ -1,0 +1,25 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets
+.env
+
+# Data files (large; not in VCS)
+data/
+qdrant_data/
+
+# Machine-local agent settings
+.claude/settings.local.json
+
+# Caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

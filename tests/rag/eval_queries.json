@@ -1,0 +1,122 @@
+[
+  {
+    "id": "Q01",
+    "category": "maintenance",
+    "query": "how do I change the engine oil",
+    "required_phrases": ["oil change", "oil filter"]
+  },
+  {
+    "id": "Q02",
+    "category": "maintenance",
+    "query": "how do I replace the air filter",
+    "required_phrases": ["air filter", "air cleaner"]
+  },
+  {
+    "id": "Q03",
+    "category": "maintenance",
+    "query": "how do I service or replace the spark plug",
+    "required_phrases": ["spark plug", "gap"]
+  },
+  {
+    "id": "Q04",
+    "category": "maintenance",
+    "query": "how do I sharpen the mower blades",
+    "required_phrases": ["sharpen", "cutting edge"]
+  },
+  {
+    "id": "Q05",
+    "category": "maintenance",
+    "query": "how do I replace the drive belt",
+    "required_phrases": ["transmission drive belt", "service dealer"]
+  },
+  {
+    "id": "Q06",
+    "category": "maintenance",
+    "query": "how do I charge or replace the battery",
+    "required_phrases": ["charge the battery", "Charging the Battery"]
+  },
+  {
+    "id": "Q07",
+    "category": "maintenance",
+    "query": "how do I replace the fuel filter",
+    "required_phrases": ["fuel filter", "fuel line"]
+  },
+  {
+    "id": "Q08",
+    "category": "safety",
+    "query": "what safety steps should I follow before servicing the mower",
+    "required_phrases": ["moving parts", "remove key"]
+  },
+  {
+    "id": "Q09",
+    "category": "safety",
+    "query": "when should I disengage the PTO",
+    "required_phrases": ["PTO", "disengage"]
+  },
+  {
+    "id": "Q10",
+    "category": "safety",
+    "query": "what is the warning about hot engine surfaces and burns",
+    "required_phrases": ["burns to the skin", "engine cool"]
+  },
+  {
+    "id": "Q11",
+    "category": "specs",
+    "query": "what type of oil and how much does the engine take",
+    "required_phrases": ["motor oil", "4-stroke"]
+  },
+  {
+    "id": "Q12",
+    "category": "specs",
+    "query": "what is the torque specification for the blade bolt",
+    "required_phrases": ["torque wrench", "ft-lbs"]
+  },
+  {
+    "id": "Q13",
+    "category": "specs",
+    "query": "what tire pressure should I maintain on the mower",
+    "required_phrases": ["tire pressure", "inflation pressure"]
+  },
+  {
+    "id": "Q14",
+    "category": "specs",
+    "query": "how is the deck belt routed on the cutting deck",
+    "required_phrases": ["deck belt", "cutting deck"]
+  },
+  {
+    "id": "Q15",
+    "category": "troubleshooting",
+    "query": "why won't my mower engine start",
+    "required_phrases": ["engine fails to start", "parking brake"]
+  },
+  {
+    "id": "Q16",
+    "category": "troubleshooting",
+    "query": "why is my mower leaving an uneven cut",
+    "required_phrases": ["uneven cut", "deck not properly leveled"]
+  },
+  {
+    "id": "Q17",
+    "category": "troubleshooting",
+    "query": "what causes excessive vibration in my mower",
+    "required_phrases": ["excessive vibration", "cutting blade"]
+  },
+  {
+    "id": "Q18",
+    "category": "troubleshooting",
+    "query": "why is my engine overheating or running very hot",
+    "required_phrases": ["muffler", "very hot"]
+  },
+  {
+    "id": "Q19",
+    "category": "model-specific",
+    "query": "how do I change the oil on my XT2 LX42 riding mower",
+    "required_phrases": ["oil change", "engine cool"]
+  },
+  {
+    "id": "Q20",
+    "category": "storage",
+    "query": "how do I prepare my mower for winter storage",
+    "required_phrases": ["prepared for storage", "dry and protected"]
+  }
+]

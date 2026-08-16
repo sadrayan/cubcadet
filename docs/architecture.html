@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cub Cadet AI Assistant — System/Product Interface Specification</title>
+  <style>
+    :root {
+      --bg:        #1A1A1A;
+      --surface:   #242424;
+      --surface2:  #2E2E2E;
+      --border:    #3A3A3A;
+      --yellow:    #F5B800;
+      --yellow-dim:#C49200;
+      --text:      #E8E8E8;
+      --muted:     #9A9A9A;
+      --green:     #4CAF50;
+      --red:       #F44336;
+      --blue:      #4FC3F7;
+      --orange:    #FF9800;
+      --code-bg:   #0D0D0D;
+      --radius:    6px;
+      --nav-w:     240px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.65;
+      display: flex;
+    }
+
+    /* ── Navigation ───────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--nav-w);
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 24px 0 40px;
+      z-index: 100;
+    }
+
+    nav .logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    nav .logo span {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--yellow);
+    }
+    nav .logo .doc-type {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+    }
+
+    nav a {
+      display: block;
+      padding: 6px 20px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      border-left: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    nav a:hover { color: var(--text); background: var(--surface2); }
+    nav a.active { color: var(--yellow); border-left-color: var(--yellow); background: rgba(245,184,0,.06); }
+    nav .nav-section {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 14px 20px 4px;
+    }
+
+    /* ── Main content ─────────────────────────────────────────── */
+    main {
+      margin-left: var(--nav-w);
+      flex: 1;
+      max-width: 960px;
+      padding: 48px 56px;
+    }
+
+    /* ── Cover header ─────────────────────────────────────────── */
+    .cover {
+      border-bottom: 2px solid var(--yellow);
+      padding-bottom: 36px;
+      margin-bottom: 52px;
+    }
+    .cover .badge {
+      display: inline-block;
+      background: var(--yellow);
+      color: #1A1A1A;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 3px;
+      margin-bottom: 16px;
+    }
+    .cover h1 {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: #fff;
+    }
+    .cover h1 span { color: var(--yellow); }
+    .cover .sub { color: var(--muted); font-size: 15px; margin-top: 8px; }
+    .cover .meta-row {
+      display: flex;
+      gap: 32px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+    .cover .meta-item label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .cover .meta-item span { font-size: 13px; color: var(--text); }
+
+    /* ── Sections ─────────────────────────────────────────────── */
+    section { margin-bottom: 60px; }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    h2 .num {
+      color: var(--yellow);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin: 28px 0 12px;
+    }
+    h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--yellow-dim);
+      margin: 18px 0 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    p { margin-bottom: 12px; }
+
+    /* ── Code ─────────────────────────────────────────────────── */
+    code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1px 6px;
+      font-family: "SF Mono", "Fira Code", Consolas, monospace;
+      font-size: 12px;
+      color: #B0D8FF;
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      overflow-x: auto;
+      margin: 12px 0 20px;
+    }
+    pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .kw   { color: #CC99FF; }
+    .str  { color: #99CC99; }
+    .cmt  { color: #666; font-style: italic; }
+    .num  { color: #F5B800; }
+    .typ  { color: #4FC3F7; }
+    .key  { color: #FF9800; }
+
+    /* ── Tables ───────────────────────────────────────────────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 24px;
+      font-size: 13px;
+    }
+    th {
+      background: var(--surface2);
+      color: var(--yellow);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 9px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+    td code { font-size: 11.5px; }
+
+    /* ── Badges / pills ───────────────────────────────────────── */
+    .pill {
+      display: inline-block;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .pill-post   { background: rgba(76,175,80,.18);  color: var(--green);  border: 1px solid rgba(76,175,80,.3); }
+    .pill-get    { background: rgba(79,195,247,.18); color: var(--blue);   border: 1px solid rgba(79,195,247,.3); }
+    .pill-req    { background: rgba(244,67,54,.18);  color: var(--red);    border: 1px solid rgba(244,67,54,.3); }
+    .pill-opt    { background: rgba(156,156,156,.15);color: var(--muted);  border: 1px solid var(--border); }
+    .pill-done   { background: rgba(76,175,80,.18);  color: var(--green);  border: 1px solid rgba(76,175,80,.3); }
+    .pill-stream { background: rgba(245,184,0,.18);  color: var(--yellow); border: 1px solid rgba(245,184,0,.3); }
+
+    /* ── Callout boxes ────────────────────────────────────────── */
+    .callout {
+      border-left: 3px solid var(--yellow);
+      background: rgba(245,184,0,.06);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 12px 16px;
+      margin: 16px 0;
+      font-size: 13px;
+    }
+    .callout.info  { border-left-color: var(--blue); background: rgba(79,195,247,.06); }
+    .callout.warn  { border-left-color: var(--orange); background: rgba(255,152,0,.06); }
+    .callout strong { display: block; margin-bottom: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+    .callout.warn  strong { color: var(--orange); }
+    .callout.info  strong { color: var(--blue); }
+    .callout       strong { color: var(--yellow); }
+
+    /* ── Architecture diagram ─────────────────────────────────── */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin: 24px 0;
+    }
+    .arch-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .arch-box.yellow { border-color: var(--yellow); }
+    .arch-box .arch-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .arch-box .arch-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .arch-box.yellow .arch-name { color: var(--yellow); }
+    .arch-box .arch-port {
+      font-family: monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .arch-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--border);
+      padding: 4px 0;
+    }
+
+    .flow-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 20px 0;
+      overflow-x: auto;
+    }
+    .flow-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 16px;
+      min-width: 120px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .flow-node.start { border-color: var(--green); color: var(--green); }
+    .flow-node.end   { border-color: var(--red);   color: var(--red);   }
+    .flow-node.hl    { border-color: var(--yellow); color: var(--yellow); }
+    .flow-arrow {
+      color: var(--border);
+      padding: 0 6px;
+      font-size: 16px;
+    }
+
+    /* ── SSE event display ────────────────────────────────────── */
+    .sse-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      font-family: monospace;
+      font-size: 12.5px;
+      line-height: 1.8;
+    }
+    .sse-block .sse-prefix { color: var(--muted); }
+    .sse-block .sse-done   { color: var(--red); }
+    .sse-block .sse-token  { color: var(--green); }
+    .sse-block .sse-field  { color: var(--yellow); }
+    .sse-block .sse-cmt    { color: #555; }
+
+    /* ── Env var reference ────────────────────────────────────── */
+    .env-key {
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    ul, ol { padding-left: 20px; margin-bottom: 12px; }
+    li { margin-bottom: 4px; }
+
+    a { color: var(--yellow); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Scrollbar ────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ NAVIGATION ════════════════════════════ -->
+<nav>
+  <div class="logo">
+    <span>Cub Cadet AI</span>
+    <div class="doc-type">SPI — v1.0</div>
+  </div>
+
+  <div class="nav-section">Overview</div>
+  <a href="#overview">System Overview</a>
+  <a href="#components">Components</a>
+  <a href="#network">Network Topology</a>
+
+  <div class="nav-section">External API</div>
+  <a href="#api-chat">POST /chat</a>
+  <a href="#sse-protocol">SSE Streaming Protocol</a>
+  <a href="#api-errors">Error Responses</a>
+
+  <div class="nav-section">Agent Interface</div>
+  <a href="#agent-state">AgentState</a>
+  <a href="#agent-graph">Graph Structure</a>
+  <a href="#agent-nodes">Node Contracts</a>
+  <a href="#agent-routing">Routing Logic</a>
+
+  <div class="nav-section">Data Layer</div>
+  <a href="#db-schema">Database Schema</a>
+  <a href="#vector-store">Vector Store</a>
+  <a href="#accessory-store">Accessory Store</a>
+  <a href="#search-result">SearchResult</a>
+
+  <div class="nav-section">Configuration</div>
+  <a href="#env-vars">Environment Variables</a>
+  <a href="#service-ports">Service Ports</a>
+</nav>
+
+<!-- ═══════════════════ MAIN ══════════════════════════════════ -->
+<main>
+
+  <!-- Cover -->
+  <div class="cover">
+    <div class="badge">SPI — System / Product Interface Specification</div>
+    <h1>Cub Cadet <span>AI Maintenance Assistant</span></h1>
+    <p class="sub">All interface contracts between components — API, agent graph, data layer, and configuration</p>
+    <div class="meta-row">
+      <div class="meta-item"><label>Version</label><span>1.1</span></div>
+      <div class="meta-item"><label>Status</label><span><span class="pill pill-done">Phases 1–7 Complete</span></span></div>
+      <div class="meta-item"><label>Date</label><span>2026-06-25</span></div>
+      <div class="meta-item"><label>Author</label><span>Sadra (sadrayan@gmail.com)</span></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════
+       1. SYSTEM OVERVIEW
+  ══════════════════════════════════════════════════════════ -->
+  <section id="overview">
+    <h2><span class="num">§ 1</span>System Overview</h2>
+
+    <p>
+      The Cub Cadet AI Maintenance Assistant is a retrieval-augmented generation (RAG) system that
+      answers natural-language questions about Cub Cadet lawn equipment maintenance, troubleshooting,
+      and specifications, grounded in official PDF owner manuals scraped from <code>cubcadet.ca</code>.
+    </p>
+
+    <div class="arch-grid">
+      <div class="arch-box">
+        <div class="arch-label">Client</div>
+        <div class="arch-name">Gradio UI</div>
+        <div class="arch-port">:7860</div>
+      </div>
+      <div class="arch-box yellow">
+        <div class="arch-label">Backend</div>
+        <div class="arch-name">FastAPI API</div>
+        <div class="arch-port">:8000 · POST /chat</div>
+      </div>
+      <div class="arch-box">
+        <div class="arch-label">Orchestration</div>
+        <div class="arch-name">LangGraph Agent</div>
+        <div class="arch-port">in-process</div>
+      </div>
+      <div class="arch-box">
+        <div class="arch-label">AI Model</div>
+        <div class="arch-name">Claude Sonnet 4.6</div>
+        <div class="arch-port">Anthropic API</div>
+      </div>
+      <div class="arch-box">
+        <div class="arch-label">Vector Store</div>
+        <div class="arch-name">Qdrant</div>
+        <div class="arch-port">:6333 (HTTP) or local path</div>
+      </div>
+      <div class="arch-box">
+        <div class="arch-label">Relational DB</div>
+        <div class="arch-name">MySQL</div>
+        <div class="arch-port">:3306</div>
+      </div>
+      <div class="arch-box">
+        <div class="arch-label">Reverse Proxy</div>
+        <div class="arch-name">Nginx</div>
+        <div class="arch-port">:80 (public)</div>
+      </div>
+      <div class="arch-box">
+        <div class="arch-label">Data Source</div>
+        <div class="arch-name">cubcadet.ca</div>
+        <div class="arch-port">scraped — offline</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Data Flow Summary</strong>
+      Browser → Nginx (:80) → Gradio UI (:7860) → POST /chat (:8000) → LangGraph Agent
+      → Claude Sonnet 4.6 (classify + synthesize) / Qdrant (retrieve + accessories) → SSE token stream back to browser.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       2. COMPONENTS
+  ══════════════════════════════════════════════════════════ -->
+  <section id="components">
+    <h2><span class="num">§ 2</span>Components</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Component</th>
+          <th>Technology</th>
+          <th>Entry Point</th>
+          <th>Phase</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Chat UI</strong></td>
+          <td>Gradio 4.x, httpx</td>
+          <td><code>src/cubcadet/ui/app.py</code></td>
+          <td><span class="pill pill-done">Phase 3</span></td>
+        </tr>
+        <tr>
+          <td><strong>REST API</strong></td>
+          <td>FastAPI, uvicorn</td>
+          <td><code>src/cubcadet/api/app.py</code></td>
+          <td><span class="pill pill-done">Phase 3</span></td>
+        </tr>
+        <tr>
+          <td><strong>LangGraph Agent</strong></td>
+          <td>LangGraph 1.2+, langchain-anthropic</td>
+          <td><code>src/cubcadet/agent/graph.py</code></td>
+          <td><span class="pill pill-done">Phase 3</span></td>
+        </tr>
+        <tr>
+          <td><strong>RAG Retriever</strong></td>
+          <td>Qdrant, fastembed (BGE + BM25)</td>
+          <td><code>src/cubcadet/rag/retriever.py</code></td>
+          <td><span class="pill pill-done">Phase 2</span></td>
+        </tr>
+        <tr>
+          <td><strong>Ingestion Pipeline</strong></td>
+          <td>SQLAlchemy, pdfplumber, Playwright</td>
+          <td><code>src/cubcadet/ingestion/</code></td>
+          <td><span class="pill pill-done">Phase 1</span></td>
+        </tr>
+        <tr>
+          <td><strong>CLI</strong></td>
+          <td>Typer</td>
+          <td><code>src/cubcadet/cli.py</code></td>
+          <td><span class="pill pill-done">Phase 1</span></td>
+        </tr>
+        <tr>
+          <td><strong>Accessory Scraper</strong></td>
+          <td>httpx, BeautifulSoup</td>
+          <td><code>src/cubcadet/ingestion/accessory_scraper.py</code></td>
+          <td><span class="pill pill-done">Phase 6</span></td>
+        </tr>
+        <tr>
+          <td><strong>Accessory Indexer</strong></td>
+          <td>Qdrant, fastembed</td>
+          <td><code>src/cubcadet/rag/accessory_indexer.py</code></td>
+          <td><span class="pill pill-done">Phase 6</span></td>
+        </tr>
+        <tr>
+          <td><strong>Accessory Retriever</strong></td>
+          <td>Qdrant, fastembed (BGE + BM25)</td>
+          <td><code>src/cubcadet/rag/accessory_retriever.py</code></td>
+          <td><span class="pill pill-done">Phase 6</span></td>
+        </tr>
+        <tr>
+          <td><strong>Reverse Proxy</strong></td>
+          <td>Nginx</td>
+          <td><code>nginx/nginx.conf</code></td>
+          <td><span class="pill pill-done">Phase 5</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       3. NETWORK TOPOLOGY
+  ══════════════════════════════════════════════════════════ -->
+  <section id="network">
+    <h2><span class="num">§ 3</span>Network Topology</h2>
+
+    <h3>Local Development</h3>
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Host</th><th>Port</th><th>Protocol</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>FastAPI API</td><td>localhost</td><td><code>8000</code></td><td>HTTP</td><td>uvicorn; <code>--reload</code> in dev</td></tr>
+        <tr><td>Gradio UI</td><td>localhost</td><td><code>7860</code></td><td>HTTP + WS</td><td>WebSocket required for streaming</td></tr>
+        <tr><td>Qdrant</td><td>localhost (embedded)</td><td>—</td><td>File I/O</td><td><code>qdrant_data/</code> bind-mount; HTTP mode in Docker</td></tr>
+        <tr><td>MySQL</td><td>localhost</td><td><code>3306</code></td><td>TCP</td><td>Ingestion pipeline only</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Docker / Production</h3>
+    <table>
+      <thead>
+        <tr><th>Service (Docker DNS)</th><th>Internal Port</th><th>External Port</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>nginx</code></td><td>80</td><td><strong>80 (public)</strong></td><td>Sole externally exposed service</td></tr>
+        <tr><td><code>ui</code></td><td>7860</td><td>—</td><td>Nginx proxies to this; WebSocket upgrade required</td></tr>
+        <tr><td><code>api</code></td><td>8000</td><td>—</td><td>UI calls <code>http://api:8000</code></td></tr>
+        <tr><td><code>qdrant</code></td><td>6333</td><td>—</td><td>HTTP mode; API calls <code>http://qdrant:6333</code></td></tr>
+        <tr><td><code>mysql</code></td><td>3306</td><td>—</td><td>Ingestion pipeline only</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <strong>WebSocket Requirement</strong>
+      Gradio 4.x uses WebSockets for its event queue. Nginx <em>must</em> forward
+      <code>Upgrade: websocket</code> headers — see <code>nginx/nginx.conf</code>.
+      Without this, streaming falls back to long-polling and feels sluggish.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       4. POST /chat — EXTERNAL API
+  ══════════════════════════════════════════════════════════ -->
+  <section id="api-chat">
+    <h2><span class="num">§ 4</span>API Endpoints</h2>
+
+    <h3>GET /models</h3>
+    <p>Returns the list of equipment model names present in the vector store. Used by the UI to populate the model selector.</p>
+    <pre><code><span class="cmt">// GET http://localhost:8000/models</span>
+<span class="cmt">// Response: 200 OK</span>
+[<span class="str">"XT2 LX46"</span>, <span class="str">"Z2 42S"</span>, <span class="str">"SC300"</span>, ...]</code></pre>
+
+    <h3>POST /chat</h3>
+    <p>
+      Primary chat endpoint. Accepts a conversation history, optional equipment model, and optional
+      thread ID for resuming a paused troubleshooting flow; returns a Server-Sent Events stream.
+    </p>
+
+    <h3>Request</h3>
+
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>messages</code></td>
+          <td><code>list[Message]</code></td>
+          <td><span class="pill pill-req">Required</span></td>
+          <td>Full conversation history including the current user turn. Minimum 1 item.</td>
+        </tr>
+        <tr>
+          <td><code>model_name</code></td>
+          <td><code>string | null</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>Equipment model (e.g. <code>"XT2 LX46"</code>, <code>"Z2 42S"</code>). Null scopes retrieval to all models. Exact string match against Qdrant <code>model_names</code> payload field.</td>
+        </tr>
+        <tr>
+          <td><code>thread_id</code></td>
+          <td><code>string | null</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>LangGraph thread ID from a prior interrupted troubleshooting session. When set, the API resumes the paused graph via <code>Command(resume=…)</code> instead of creating a new run.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>Message Object</h4>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Values</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>role</code></td><td><code>string</code></td><td><code>"user"</code> | <code>"assistant"</code></td></tr>
+        <tr><td><code>content</code></td><td><code>string</code></td><td>Message text</td></tr>
+      </tbody>
+    </table>
+
+    <h4>Example Request</h4>
+    <pre><code><span class="cmt">// POST http://localhost:8000/chat</span>
+<span class="cmt">// Content-Type: application/json</span>
+{
+  <span class="key">"messages"</span>: [
+    { <span class="key">"role"</span>: <span class="str">"user"</span>, <span class="key">"content"</span>: <span class="str">"What oil filter do I need?"</span> }
+  ],
+  <span class="key">"model_name"</span>: <span class="str">"XT2 LX46"</span>
+}</code></pre>
+
+    <h3>Response</h3>
+
+    <table>
+      <thead>
+        <tr><th>Header</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>Content-Type</code></td><td><code>text/event-stream</code></td></tr>
+        <tr><td><code>Transfer-Encoding</code></td><td><code>chunked</code></td></tr>
+        <tr><td><code>Access-Control-Allow-Origin</code></td><td><code>*</code> (Phase 1–4); tighten in Phase 5</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout info">
+      <strong>CORS Policy</strong>
+      <code>CORSMiddleware</code> is configured with <code>allow_origins=["*"]</code> and
+      <code>allow_methods=["POST"]</code>. This is intentionally permissive for the demo phase.
+    </div>
+
+    <h3>FastAPI Models</h3>
+    <pre><code><span class="kw">class</span> <span class="typ">Message</span>(BaseModel):
+    role:    <span class="typ">str</span>          <span class="cmt"># "user" | "assistant"</span>
+    content: <span class="typ">str</span>
+
+<span class="kw">class</span> <span class="typ">ChatRequest</span>(BaseModel):
+    messages:   <span class="typ">list</span>[<span class="typ">Message</span>]
+    model_name: <span class="typ">str</span> | <span class="typ">None</span> = <span class="kw">None</span>
+    thread_id:  <span class="typ">str</span> | <span class="typ">None</span> = <span class="kw">None</span>  <span class="cmt"># set to resume a paused troubleshooting thread</span></code></pre>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       5. SSE STREAMING PROTOCOL
+  ══════════════════════════════════════════════════════════ -->
+  <section id="sse-protocol">
+    <h2><span class="num">§ 5</span>SSE Streaming Protocol</h2>
+
+    <p>
+      All responses are delivered as <strong>Server-Sent Events</strong> over the same HTTP
+      connection. There are two event shapes depending on the routing outcome.
+    </p>
+
+    <h3>5.1 Streaming Response (synthesis / troubleshooting path)</h3>
+    <p>
+      Tokens from <code>generate_response</code> or <code>troubleshooting_flow</code> are emitted
+      individually as they arrive from Claude. At the end, <code>assemble_message</code> appends
+      citations and accessory links — these are sent as a single <code>done: true</code> suffix event.
+    </p>
+    <div class="sse-block">
+<span class="sse-prefix">data: </span><span class="sse-token">{"token": "For the XT2 LX46"}</span><br>
+<span class="sse-prefix">data: </span><span class="sse-token">{"token": ", the oil filter part number is"}</span><br>
+<span class="sse-prefix">data: </span><span class="sse-token">{"token": " 490-200-C019. [1]"}</span><br>
+<span class="sse-prefix">data: </span><span class="sse-token">{"token": "\n\n---\n**Recommended Parts...**\n...", <span class="sse-field">"done": true</span>}</span><span class="sse-cmt">  ← assemble_message suffix (citations + accessories)</span><br>
+<span class="sse-prefix">data: </span><span class="sse-done">[DONE]</span>
+    </div>
+
+    <h3>5.2 Troubleshooting Interrupt</h3>
+    <p>
+      When the troubleshooting flow pauses for a diagnostic question, two events are emitted:
+      the question text, then a <code>thread_id</code> the client must store and send back with
+      the user's next message to resume the paused graph.
+    </p>
+    <div class="sse-block">
+<span class="sse-prefix">data: </span><span class="sse-token">{"token": "Does the engine turn over at all when you turn the key?"}</span><br>
+<span class="sse-prefix">data: </span><span class="sse-token">{"<span class="sse-field">thread_id</span>": "a3f9b2c1-..."}</span><br>
+<span class="sse-prefix">data: </span><span class="sse-done">[DONE]</span>
+    </div>
+
+    <h3>5.3 Non-Streaming Response (out-of-scope / clarification path)</h3>
+    <p>
+      Terminal nodes that don't call an LLM emit a single event with <code>"done": true</code>,
+      followed immediately by the terminator.
+    </p>
+    <div class="sse-block">
+<span class="sse-prefix">data: </span><span class="sse-token">{"token": "I can help with Cub Cadet maintenance...", <span class="sse-field">"done": true</span>}</span><br>
+<span class="sse-prefix">data: </span><span class="sse-done">[DONE]</span>
+    </div>
+
+    <h3>5.4 Event Field Reference</h3>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Present when</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>token</code></td><td><code>string</code></td><td>All data events except <code>[DONE]</code></td><td>Text fragment to append to the response</td></tr>
+        <tr><td><code>done</code></td><td><code>boolean</code></td><td>Last event of non-streaming paths, and <code>assemble_message</code> suffix</td><td>Signals no further tokens will be streamed for this turn</td></tr>
+        <tr><td><code>thread_id</code></td><td><code>string</code></td><td>Troubleshooting interrupt only</td><td>LangGraph thread ID; client stores this and sends it with the next POST /chat to resume the paused graph</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.5 Stream Terminator</h3>
+    <p>
+      Every response ends with the literal line <code>data: [DONE]</code>.
+      Clients <em>must</em> stop reading and close the connection upon receiving this.
+    </p>
+
+    <div class="callout warn">
+      <strong>Token Filter — Classify Node Suppression</strong>
+      Three nodes call Claude and emit <code>on_chat_model_stream</code> events:
+      <code>classify_query</code>, <code>generate_response</code>, and <code>troubleshooting_flow</code>.
+      The API filters on <code>node in ("generate_response", "troubleshooting_flow")</code>
+      to suppress classification tokens. Clients never see classify tokens.
+    </div>
+
+    <h3>5.6 Client-Side Parsing (reference)</h3>
+    <pre><code><span class="cmt"># Python / httpx — from ui/app.py</span>
+<span class="kw">for</span> line <span class="kw">in</span> resp.iter_lines():
+    <span class="kw">if not</span> line.startswith(<span class="str">"data: "</span>):
+        <span class="kw">continue</span>
+    data = line[<span class="num">6</span>:]
+    <span class="kw">if</span> data == <span class="str">"[DONE]"</span>:
+        <span class="kw">break</span>
+    obj = json.loads(data)
+    <span class="kw">if</span> <span class="str">"thread_id"</span> <span class="kw">in</span> obj:
+        thread_id = obj[<span class="str">"thread_id"</span>]  <span class="cmt"># store for next turn</span>
+        <span class="kw">continue</span>
+    partial += obj.get(<span class="str">"token"</span>, <span class="str">""</span>)
+    <span class="kw">yield</span> partial</code></pre>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       6. API ERROR RESPONSES
+  ══════════════════════════════════════════════════════════ -->
+  <section id="api-errors">
+    <h2><span class="num">§ 6</span>Error Responses</h2>
+
+    <table>
+      <thead>
+        <tr><th>HTTP Status</th><th>Trigger</th><th>Response Body</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>422</code></td>
+          <td>Missing required field, invalid JSON schema</td>
+          <td>FastAPI <code>{"detail": [...]}</code> validation error</td>
+        </tr>
+        <tr>
+          <td><code>500</code></td>
+          <td>Unhandled exception in agent graph or retriever</td>
+          <td>FastAPI default <code>{"detail": "Internal Server Error"}</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>UI-level error messages start with <code>⚠️</code> and are surfaced as chat messages:</p>
+    <table>
+      <thead>
+        <tr><th>Condition</th><th>UI Message</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>httpx.ConnectError</code> (API not running)</td>
+          <td><code>⚠️ Cannot connect to the AI backend. Ensure the API server is running: `uv run uvicorn ...`</code></td>
+        </tr>
+        <tr>
+          <td><code>httpx.HTTPStatusError</code></td>
+          <td><code>⚠️ Backend error {status_code}: {response_body[:200]}</code></td>
+        </tr>
+        <tr>
+          <td>Any other exception</td>
+          <td><code>⚠️ Unexpected error: {exc}</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       7. AGENT STATE
+  ══════════════════════════════════════════════════════════ -->
+  <section id="agent-state">
+    <h2><span class="num">§ 7</span>AgentState</h2>
+
+    <p>
+      <code>AgentState</code> is a LangGraph <code>TypedDict</code> that flows through every
+      node in the graph. It is initialised per-request and is not persisted between requests.
+    </p>
+
+    <pre><code><span class="cmt"># src/cubcadet/agent/state.py</span>
+<span class="kw">class</span> <span class="typ">AgentState</span>(TypedDict):
+    messages:                <span class="typ">Annotated</span>[<span class="typ">list</span>[<span class="typ">dict</span>], operator.add]  <span class="cmt"># [{role, content}] — append-only</span>
+    model_name:              <span class="typ">str</span> | <span class="typ">None</span>                              <span class="cmt"># equipment model from session</span>
+    query_type:              <span class="typ">QueryType</span> | <span class="typ">None</span>                         <span class="cmt"># set by classify_query</span>
+    retrieved_chunks:        <span class="typ">list</span>[<span class="typ">dict</span>]                               <span class="cmt"># set by retrieve_context</span>
+    needs_clarification:     <span class="typ">bool</span>                                      <span class="cmt"># True → route to ask_clarification</span>
+    answer_text:             <span class="typ">str</span> | <span class="typ">None</span>                               <span class="cmt"># LLM answer (no citations/accessories)</span>
+    citation_index:          <span class="typ">list</span>[<span class="typ">tuple</span>[<span class="typ">str</span>, <span class="typ">int</span>, <span class="typ">str</span>]] | <span class="typ">None</span>       <span class="cmt"># (source_pdf, page, pdf_url)</span>
+    recommended_accessories: <span class="typ">list</span>[<span class="typ">dict</span>]                              <span class="cmt"># set by find_accessories</span></code></pre>
+
+    <h3>Field Details</h3>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Reducer</th><th>Owner</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>messages</code></td>
+          <td><code>operator.add</code> (append)</td>
+          <td>API initialises; nodes append</td>
+          <td>Plain <code>{"role", "content"}</code> dicts. <strong>Not</strong> LangChain <code>BaseMessage</code>. <code>operator.add</code> used (not <code>add_messages</code>) for type compatibility.</td>
+        </tr>
+        <tr>
+          <td><code>model_name</code></td>
+          <td>Last-write wins</td>
+          <td>API initialises from request</td>
+          <td>Passed verbatim to <code>RAGRetriever.search(model_filter=...)</code>. Exact match against Qdrant payload. <code>None</code> → cross-model results.</td>
+        </tr>
+        <tr>
+          <td><code>query_type</code></td>
+          <td>Last-write wins</td>
+          <td><code>classify_query</code> node</td>
+          <td>One of: <code>maintenance</code>, <code>troubleshooting</code>, <code>specs</code>, <code>out_of_scope</code>, <code>ambiguous</code></td>
+        </tr>
+        <tr>
+          <td><code>retrieved_chunks</code></td>
+          <td>Last-write wins</td>
+          <td><code>retrieve_context</code> node</td>
+          <td>Each chunk: <code>{text, section, source_pdf, page_start, model_names}</code></td>
+        </tr>
+        <tr>
+          <td><code>needs_clarification</code></td>
+          <td>Last-write wins</td>
+          <td><code>classify_query</code> node</td>
+          <td>True only when query is model-specific and <code>model_name</code> is <code>None</code></td>
+        </tr>
+        <tr>
+          <td><code>answer_text</code></td>
+          <td>Last-write wins</td>
+          <td><code>generate_response</code> / <code>troubleshooting_flow</code></td>
+          <td>Raw LLM answer without the citations/accessories suffix. Read by <code>assemble_message</code>.</td>
+        </tr>
+        <tr>
+          <td><code>citation_index</code></td>
+          <td>Last-write wins</td>
+          <td><code>generate_response</code> / <code>troubleshooting_flow</code></td>
+          <td>Ordered list of <code>(source_pdf, page, pdf_url)</code> tuples; position = inline citation number.</td>
+        </tr>
+        <tr>
+          <td><code>recommended_accessories</code></td>
+          <td>Last-write wins</td>
+          <td><code>find_accessories</code> node</td>
+          <td>Each item: <code>{name, sku, product_url, image_url, category}</code>. Empty list when nothing scores above the relevance threshold.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>QueryClassification Schema</h3>
+    <p>Structured output schema used by <code>classify_query</code> via <code>ChatAnthropic.with_structured_output()</code>.</p>
+    <pre><code><span class="kw">class</span> <span class="typ">QueryClassification</span>(BaseModel):
+    query_type:           <span class="typ">QueryType</span>  <span class="cmt"># maintenance | troubleshooting | specs | out_of_scope | ambiguous</span>
+    needs_clarification:  <span class="typ">bool</span>       <span class="cmt"># True → model required but not set</span></code></pre>
+
+    <h3>Initial State (from API)</h3>
+    <pre><code>initial_state = {
+    <span class="key">"messages"</span>:                 [m.model_dump() <span class="kw">for</span> m <span class="kw">in</span> request.messages],
+    <span class="key">"model_name"</span>:               request.model_name,
+    <span class="key">"query_type"</span>:               <span class="kw">None</span>,
+    <span class="key">"retrieved_chunks"</span>:         [],
+    <span class="key">"needs_clarification"</span>:      <span class="kw">False</span>,
+    <span class="key">"answer_text"</span>:              <span class="kw">None</span>,
+    <span class="key">"citation_index"</span>:           <span class="kw">None</span>,
+    <span class="key">"recommended_accessories"</span>:  [],
+}</code></pre>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       8. AGENT GRAPH STRUCTURE
+  ══════════════════════════════════════════════════════════ -->
+  <section id="agent-graph">
+    <h2><span class="num">§ 8</span>Agent Graph Structure</h2>
+
+    <p>The LangGraph compiled graph (<code>src/cubcadet/agent/graph.py</code>) defines the following topology.</p>
+
+    <h3>8.1 Edge Map</h3>
+    <table>
+      <thead>
+        <tr><th>From</th><th>To</th><th>Type</th><th>Condition</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>START</code></td>
+          <td><code>classify_query</code></td>
+          <td>Always</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>classify_query</code></td>
+          <td><code>handle_out_of_scope</code></td>
+          <td>Conditional</td>
+          <td><code>query_type == "out_of_scope"</code></td>
+        </tr>
+        <tr>
+          <td><code>classify_query</code></td>
+          <td><code>ask_clarification</code></td>
+          <td>Conditional</td>
+          <td><code>needs_clarification == True</code></td>
+        </tr>
+        <tr>
+          <td><code>classify_query</code></td>
+          <td><code>troubleshooting_flow</code></td>
+          <td>Conditional</td>
+          <td><code>query_type == "troubleshooting"</code></td>
+        </tr>
+        <tr>
+          <td><code>classify_query</code></td>
+          <td><code>retrieve_context</code></td>
+          <td>Conditional (default)</td>
+          <td><code>maintenance</code>, <code>specs</code>, <code>ambiguous</code></td>
+        </tr>
+        <tr>
+          <td><code>retrieve_context</code></td>
+          <td><code>generate_response</code></td>
+          <td>Always</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>generate_response</code></td>
+          <td><code>find_accessories</code></td>
+          <td>Always</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>troubleshooting_flow</code></td>
+          <td><code>find_accessories</code></td>
+          <td>Always</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>find_accessories</code></td>
+          <td><code>assemble_message</code></td>
+          <td>Always</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>assemble_message</code></td>
+          <td><code>END</code></td>
+          <td>Always</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>handle_out_of_scope</code></td>
+          <td><code>END</code></td>
+          <td>Always</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>ask_clarification</code></td>
+          <td><code>END</code></td>
+          <td>Always</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>8.2 Execution Paths</h3>
+
+    <p><strong>Path A — Maintenance / Specs / Ambiguous (RAG):</strong></p>
+    <div class="flow-row">
+      <div class="flow-node start">START</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">classify_query</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node hl">retrieve_context</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node hl">generate_response</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">find_accessories</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">assemble_message</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node end">END</div>
+    </div>
+
+    <p><strong>Path B — Troubleshooting (interrupt + resume):</strong></p>
+    <div class="flow-row">
+      <div class="flow-node start">START</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">classify_query</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node hl">troubleshooting_flow</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">find_accessories</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">assemble_message</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node end">END</div>
+    </div>
+
+    <p><strong>Path C — Out-of-scope redirect:</strong></p>
+    <div class="flow-row">
+      <div class="flow-node start">START</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">classify_query</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">handle_out_of_scope</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node end">END</div>
+    </div>
+
+    <p><strong>Path D — Clarification request:</strong></p>
+    <div class="flow-row">
+      <div class="flow-node start">START</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">classify_query</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">ask_clarification</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node end">END</div>
+    </div>
+
+    <h3>8.3 astream_events Usage</h3>
+    <pre><code><span class="cmt"># version="v2" is mandatory — v1 removed in LangGraph 0.2+</span>
+<span class="kw">async for</span> event <span class="kw">in</span> compiled_graph.astream_events(input_, config=config, version=<span class="str">"v2"</span>):
+    kind = event[<span class="str">"event"</span>]
+    node = event.get(<span class="str">"metadata"</span>, {}).get(<span class="str">"langgraph_node"</span>, <span class="str">""</span>)
+
+    <span class="cmt"># Streaming tokens — synthesis and troubleshooting resolve step</span>
+    <span class="kw">if</span> kind == <span class="str">"on_chat_model_stream"</span> <span class="kw">and</span> node <span class="kw">in</span> (<span class="str">"generate_response"</span>, <span class="str">"troubleshooting_flow"</span>):
+        token = event[<span class="str">"data"</span>][<span class="str">"chunk"</span>].content
+        <span class="kw">yield</span> f<span class="str">"data: {json.dumps({'token': token})}\n\n"</span>
+
+    <span class="cmt"># assemble_message appends citations + accessories as a suffix</span>
+    <span class="kw">elif</span> kind == <span class="str">"on_chain_end"</span> <span class="kw">and</span> node == <span class="str">"assemble_message"</span>:
+        full = event[<span class="str">"data"</span>][<span class="str">"output"</span>][<span class="str">"messages"</span>][-<span class="num">1</span>][<span class="str">"content"</span>]
+        suffix = full[streamed_len:]  <span class="cmt"># only the part not yet sent</span>
+        <span class="kw">yield</span> f<span class="str">"data: {json.dumps({'token': suffix, 'done': True})}\n\n"</span>
+
+    <span class="cmt"># Non-LLM terminal nodes</span>
+    <span class="kw">elif</span> kind == <span class="str">"on_chain_end"</span> <span class="kw">and</span> node <span class="kw">in</span> (<span class="str">"handle_out_of_scope"</span>, <span class="str">"ask_clarification"</span>):
+        content = event[<span class="str">"data"</span>][<span class="str">"output"</span>][<span class="str">"messages"</span>][-<span class="num">1</span>][<span class="str">"content"</span>]
+        <span class="kw">yield</span> f<span class="str">"data: {json.dumps({'token': content, 'done': True})}\n\n"</span>
+
+    <span class="cmt"># Troubleshooting interrupt — emit diagnostic question + thread_id</span>
+    <span class="kw">elif</span> kind == <span class="str">"on_chain_stream"</span> <span class="kw">and not</span> node:
+        chunk = event[<span class="str">"data"</span>].get(<span class="str">"chunk"</span>, {})
+        interrupts = chunk.get(<span class="str">"__interrupt__"</span>)
+        <span class="kw">if</span> interrupts:
+            question = interrupts[<span class="num">0</span>].value
+            <span class="kw">yield</span> f<span class="str">"data: {json.dumps({'token': question})}\n\n"</span>
+            <span class="kw">yield</span> f<span class="str">"data: {json.dumps({'thread_id': thread_id})}\n\n"</span></code></pre>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       9. NODE CONTRACTS
+  ══════════════════════════════════════════════════════════ -->
+  <section id="agent-nodes">
+    <h2><span class="num">§ 9</span>Node Contracts</h2>
+
+    <p>All nodes live in <code>src/cubcadet/agent/nodes.py</code>. Each is a pure function
+    (or async-compatible) that returns a partial <code>AgentState</code> dict; LangGraph merges
+    it into state using the registered reducers.</p>
+
+    <table>
+      <thead>
+        <tr><th>Node</th><th>Reads</th><th>Writes</th><th>Calls LLM?</th><th>Calls Qdrant?</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>classify_query</code></td>
+          <td><code>messages</code>, <code>model_name</code></td>
+          <td><code>query_type</code>, <code>needs_clarification</code></td>
+          <td>✅ Claude Sonnet 4.6 (structured output)</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>retrieve_context</code></td>
+          <td><code>messages</code>, <code>model_name</code></td>
+          <td><code>retrieved_chunks</code></td>
+          <td>—</td>
+          <td>✅ <code>RAGRetriever.search()</code></td>
+        </tr>
+        <tr>
+          <td><code>generate_response</code></td>
+          <td><code>messages</code>, <code>retrieved_chunks</code></td>
+          <td><code>messages</code> (appends assistant turn)</td>
+          <td>✅ Claude Sonnet 4.6 (streaming)</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>handle_out_of_scope</code></td>
+          <td>—</td>
+          <td><code>messages</code> (static redirect)</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>ask_clarification</code></td>
+          <td>—</td>
+          <td><code>messages</code> (static question)</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>troubleshooting_flow</code></td>
+          <td><code>messages</code>, <code>model_name</code></td>
+          <td><code>answer_text</code>, <code>citation_index</code></td>
+          <td>✅ Claude Sonnet 4.6 (probe + resolve, streaming on resolve step)</td>
+          <td>✅ <code>RAGRetriever.search()</code> (×2)</td>
+        </tr>
+        <tr>
+          <td><code>find_accessories</code></td>
+          <td><code>messages</code></td>
+          <td><code>recommended_accessories</code></td>
+          <td>—</td>
+          <td>✅ <code>AccessoryRetriever.search()</code></td>
+        </tr>
+        <tr>
+          <td><code>assemble_message</code></td>
+          <td><code>answer_text</code>, <code>citation_index</code>, <code>recommended_accessories</code></td>
+          <td><code>messages</code> (appends assembled assistant turn)</td>
+          <td>—</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Claude Model Assignments</h3>
+    <table>
+      <thead>
+        <tr><th>Node</th><th>Model ID</th><th>Max Tokens</th><th>Mode</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>classify_query</code></td>
+          <td><code>claude-sonnet-4-6</code></td>
+          <td>256</td>
+          <td>Structured output (<code>QueryClassification</code>)</td>
+        </tr>
+        <tr>
+          <td><code>generate_response</code></td>
+          <td><code>claude-sonnet-4-6</code></td>
+          <td>1024</td>
+          <td>Streaming</td>
+        </tr>
+        <tr>
+          <td><code>troubleshooting_flow</code> (probe)</td>
+          <td><code>claude-sonnet-4-6</code></td>
+          <td>256</td>
+          <td>Non-streaming (diagnostic question)</td>
+        </tr>
+        <tr>
+          <td><code>troubleshooting_flow</code> (resolve)</td>
+          <td><code>claude-sonnet-4-6</code></td>
+          <td>1024</td>
+          <td>Streaming</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <strong>Retriever Singletons</strong>
+      Both <code>_retriever = RAGRetriever()</code> and <code>_accessory_retriever = AccessoryRetriever()</code>
+      are instantiated once at module level in <code>nodes.py</code>. fastembed loads
+      <code>BAAI/bge-base-en-v1.5</code> and <code>Qdrant/bm25</code> on init (~2s). The accessory
+      retriever reuses the same Qdrant client instance as the main retriever.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       10. ROUTING LOGIC
+  ══════════════════════════════════════════════════════════ -->
+  <section id="agent-routing">
+    <h2><span class="num">§ 10</span>Routing Logic</h2>
+
+    <pre><code><span class="kw">def</span> <span class="typ">_route_after_classify</span>(state: <span class="typ">AgentState</span>) -> <span class="typ">str</span>:
+    <span class="kw">if</span> state[<span class="str">"query_type"</span>] == <span class="str">"out_of_scope"</span>:
+        <span class="kw">return</span> <span class="str">"handle_out_of_scope"</span>
+    <span class="kw">if</span> state.get(<span class="str">"needs_clarification"</span>):
+        <span class="kw">return</span> <span class="str">"ask_clarification"</span>
+    <span class="kw">if</span> state[<span class="str">"query_type"</span>] == <span class="str">"troubleshooting"</span>:
+        <span class="kw">return</span> <span class="str">"troubleshooting_flow"</span>
+    <span class="kw">return</span> <span class="str">"retrieve_context"</span>  <span class="cmt"># maintenance | specs | ambiguous</span></code></pre>
+
+    <h3>Classification Rules (system prompt excerpt)</h3>
+    <table>
+      <thead>
+        <tr><th>Category</th><th>Example Triggers</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>maintenance</code></td><td>oil changes, filter replacement, blade sharpening, belt replacement, lubrication</td></tr>
+        <tr><td><code>troubleshooting</code></td><td>mower won't start, uneven cut, excessive vibration, engine overheating, PTO problems</td></tr>
+        <tr><td><code>specs</code></td><td>torque values, tire pressure, oil capacity, part numbers, blade dimensions, fuel type</td></tr>
+        <tr><td><code>out_of_scope</code></td><td>purchasing, pricing, warranty, dealer locations, non-Cub-Cadet equipment, gardening</td></tr>
+        <tr><td><code>ambiguous</code></td><td>unclear query, could belong to multiple categories</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Clarification Trigger</h3>
+    <p><code>needs_clarification = True</code> only when <strong>all three</strong> conditions hold:</p>
+    <ol>
+      <li><code>query_type</code> is <code>maintenance</code>, <code>troubleshooting</code>, or <code>specs</code></li>
+      <li><code>model_name</code> is <code>None</code></li>
+      <li>The answer would differ meaningfully between models</li>
+    </ol>
+    <p>General queries (e.g. "what is SAE 30 oil?") are answered without clarification even when <code>model_name</code> is null.</p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       11. DATABASE SCHEMA
+  ══════════════════════════════════════════════════════════ -->
+  <section id="db-schema">
+    <h2><span class="num">§ 11</span>Database Schema</h2>
+
+    <p>
+      SQLAlchemy ORM models in <code>src/cubcadet/ingestion/models.py</code>.
+      Used exclusively by the ingestion pipeline — not read by the API or agent at runtime.
+    </p>
+
+    <h3>products</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>INTEGER</td><td>PK, auto-increment</td><td></td></tr>
+        <tr><td><code>model_name</code></td><td>TEXT</td><td>NOT NULL</td><td>Human-readable name (e.g. "XT2 LX46")</td></tr>
+        <tr><td><code>model_number</code></td><td>TEXT</td><td></td><td>SKU / model number</td></tr>
+        <tr><td><code>category</code></td><td>TEXT</td><td></td><td>e.g. "Lawn Tractors"</td></tr>
+        <tr><td><code>url</code></td><td>TEXT</td><td>NOT NULL</td><td>Product page URL on cubcadet.ca</td></tr>
+        <tr><td><code>url_hash</code></td><td>String(64)</td><td>UNIQUE, NOT NULL</td><td>SHA-256 of URL — uniqueness without index on unbounded TEXT</td></tr>
+        <tr><td><code>description</code></td><td>TEXT</td><td></td><td>Full product description</td></tr>
+        <tr><td><code>scraped_at</code></td><td>DATETIME</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+
+    <h3>product_specs</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>INTEGER</td><td>PK</td><td></td></tr>
+        <tr><td><code>product_id</code></td><td>INTEGER</td><td>FK → products.id</td><td></td></tr>
+        <tr><td><code>spec_key</code></td><td>TEXT</td><td>NOT NULL</td><td>e.g. "Engine Oil Capacity"</td></tr>
+        <tr><td><code>spec_value</code></td><td>TEXT</td><td></td><td>e.g. "1.5 qt"</td></tr>
+      </tbody>
+    </table>
+    <p>Indexed on <code>(product_id, spec_key)</code>.</p>
+
+    <h3>manuals</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>INTEGER</td><td>PK</td><td></td></tr>
+        <tr><td><code>product_id</code></td><td>INTEGER</td><td>FK → products.id</td><td></td></tr>
+        <tr><td><code>pdf_url</code></td><td>TEXT</td><td>NOT NULL</td><td>Original URL on cubcadet.ca</td></tr>
+        <tr><td><code>pdf_url_hash</code></td><td>String(64)</td><td>NOT NULL</td><td>SHA-256 of pdf_url</td></tr>
+        <tr><td><code>local_path</code></td><td>TEXT</td><td></td><td>Downloaded file path</td></tr>
+        <tr><td><code>english_path</code></td><td>TEXT</td><td></td><td>English-extracted file path</td></tr>
+        <tr><td><code>download_status</code></td><td>TEXT</td><td></td><td><code>pending</code> | <code>success</code> | <code>failed</code></td></tr>
+        <tr><td><code>preprocess_status</code></td><td>TEXT</td><td></td><td><code>pending</code> | <code>success</code> | <code>failed</code></td></tr>
+      </tbody>
+    </table>
+    <p>Unique constraint on <code>(pdf_url_hash, product_id)</code> — same PDF can link from multiple product pages.</p>
+
+    <h3>accessories</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>INTEGER</td><td>PK, auto-increment</td><td></td></tr>
+        <tr><td><code>url_hash</code></td><td>String(64)</td><td>UNIQUE, NOT NULL</td><td>SHA-256 of <code>product_url</code></td></tr>
+        <tr><td><code>name</code></td><td>TEXT</td><td></td><td>Product title from listing page</td></tr>
+        <tr><td><code>sku</code></td><td>TEXT</td><td></td><td>Part/SKU number extracted from product page</td></tr>
+        <tr><td><code>description</code></td><td>TEXT</td><td></td><td>Product description (max 4000 chars)</td></tr>
+        <tr><td><code>product_url</code></td><td>TEXT</td><td>NOT NULL</td><td>Canonical product page URL on cubcadet.ca</td></tr>
+        <tr><td><code>image_url</code></td><td>TEXT</td><td></td><td>Primary product image URL</td></tr>
+        <tr><td><code>category</code></td><td>TEXT</td><td></td><td>Category from breadcrumb (e.g. "Riding Mower Accessories")</td></tr>
+        <tr><td><code>scraped_at</code></td><td>DATETIME</td><td></td><td></td></tr>
+        <tr><td><code>indexed</code></td><td>BOOLEAN</td><td>DEFAULT False</td><td>True once upserted into the Qdrant accessories collection</td></tr>
+        <tr><td><code>indexed_at</code></td><td>DATETIME</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <p>Scraped from <code>/en/lawn-mowers/riding-mower-accessories/</code>. Indexed text: <code>"{name}. {category}. {description}"</code>.</p>
+
+    <h3>scrape_log</h3>
+    <table>
+      <thead>
+        <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>INTEGER PK</td><td></td></tr>
+        <tr><td><code>url</code></td><td>TEXT</td><td>Scraped page URL</td></tr>
+        <tr><td><code>status</code></td><td>TEXT</td><td><code>pending</code> | <code>success</code> | <code>failed</code> | <code>skipped</code></td></tr>
+        <tr><td><code>last_attempt_at</code></td><td>DATETIME</td><td></td></tr>
+        <tr><td><code>last_success_at</code></td><td>DATETIME</td><td></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       12. VECTOR STORE INTERFACE
+  ══════════════════════════════════════════════════════════ -->
+  <section id="vector-store">
+    <h2><span class="num">§ 12</span>Vector Store Interface (Qdrant)</h2>
+
+    <h3>Collection</h3>
+    <table>
+      <thead>
+        <tr><th>Setting</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Collection name</td><td><code>settings.qdrant_collection</code> (env: <code>CUBCADET_QDRANT_COLLECTION</code>)</td></tr>
+        <tr><td>Dense vector model</td><td><code>BAAI/bge-base-en-v1.5</code> (768-dim, cosine)</td></tr>
+        <tr><td>Sparse vector model</td><td><code>Qdrant/bm25</code></td></tr>
+        <tr><td>Retrieval strategy</td><td>Hybrid (dense + BM25), RRF fusion</td></tr>
+        <tr><td>Local mode</td><td><code>QdrantClient(path=settings.qdrant_path)</code></td></tr>
+        <tr><td>HTTP mode (Docker)</td><td><code>QdrantClient(url=settings.qdrant_url)</code> when <code>qdrant_url != ""</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Chunk Payload Schema</h3>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>text</code></td><td>string</td><td>Raw chunk text</td></tr>
+        <tr><td><code>section</code></td><td>string</td><td>Section/chapter heading</td></tr>
+        <tr><td><code>model_names</code></td><td>list[string]</td><td>Equipment models this chunk covers</td></tr>
+        <tr><td><code>page_start</code></td><td>integer</td><td>First page number in source PDF</td></tr>
+        <tr><td><code>source_pdf</code></td><td>string</td><td>PDF filename (used in citations)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>RAGRetriever.search() Interface</h3>
+    <pre><code><span class="kw">def</span> <span class="typ">search</span>(
+    self,
+    query:        <span class="typ">str</span>,
+    top_k:        <span class="typ">int</span>  = <span class="num">5</span>,
+    model_filter: <span class="typ">str</span> | <span class="kw">None</span> = <span class="kw">None</span>,
+) -> <span class="typ">list</span>[<span class="typ">SearchResult</span>]</code></pre>
+
+    <p><code>model_filter</code> maps to a Qdrant <code>MatchAny</code> filter on the <code>model_names</code> payload array. Match is <strong>exact</strong> (not substring). Pass <code>None</code> for cross-model search.</p>
+
+    <div class="callout warn">
+      <strong>model_filter is an exact match</strong>
+      The model name must exactly match an entry in the chunk's <code>model_names</code> array.
+      "XT2 LX46" and "xt2 lx46" are different. Pass the model name exactly as the user typed it.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       12b. ACCESSORY STORE INTERFACE
+  ══════════════════════════════════════════════════════════ -->
+  <section id="accessory-store">
+    <h2><span class="num">§ 12b</span>Accessory Store Interface (Qdrant)</h2>
+
+    <h3>Collection</h3>
+    <table>
+      <thead>
+        <tr><th>Setting</th><th>Value</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Collection name</td><td><code>settings.accessories_collection</code> (env: <code>CUBCADET_ACCESSORIES_COLLECTION</code>, default <code>cubcadet_accessories</code>)</td></tr>
+        <tr><td>Dense vector model</td><td><code>BAAI/bge-base-en-v1.5</code> (768-dim, cosine) — same as manuals collection</td></tr>
+        <tr><td>Sparse vector model</td><td><code>Qdrant/bm25</code></td></tr>
+        <tr><td>Indexed text</td><td><code>"{name}. {category}. {description}"</code></td></tr>
+        <tr><td>Retrieval strategy</td><td>Hybrid RRF, same as manuals; filtered by <code>min_score=0.015</code> to suppress irrelevant results</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Accessory Payload Schema</h3>
+    <table>
+      <thead>
+        <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>string</td><td>Product title</td></tr>
+        <tr><td><code>sku</code></td><td>string | null</td><td>Part/SKU number</td></tr>
+        <tr><td><code>product_url</code></td><td>string</td><td>Canonical product page URL</td></tr>
+        <tr><td><code>image_url</code></td><td>string | null</td><td>Primary product image URL</td></tr>
+        <tr><td><code>category</code></td><td>string | null</td><td>Category from breadcrumb</td></tr>
+        <tr><td><code>text</code></td><td>string</td><td>Full indexed text (name + category + description)</td></tr>
+      </tbody>
+    </table>
+
+    <h3>AccessoryRetriever.search() Interface</h3>
+    <pre><code><span class="kw">def</span> <span class="typ">search</span>(
+    self,
+    query:     <span class="typ">str</span>,
+    top_k:     <span class="typ">int</span>   = <span class="num">3</span>,
+    min_score: <span class="typ">float</span> = <span class="num">0.0</span>,
+) -> <span class="typ">list</span>[<span class="typ">AccessoryResult</span>]</code></pre>
+
+    <p><code>min_score</code> is an RRF score threshold. Results below this are dropped entirely. The <code>find_accessories</code> node passes <code>min_score=0.015</code> (≈ top-4 in at least one retrieval list) to avoid surfacing unrelated products when no accessories are relevant to the query.</p>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       13. SearchResult
+  ══════════════════════════════════════════════════════════ -->
+  <section id="search-result">
+    <h2><span class="num">§ 13</span>SearchResult</h2>
+
+    <p>
+      Returned by <code>RAGRetriever.search()</code>; consumed by <code>retrieve_context</code>
+      and serialised into <code>AgentState.retrieved_chunks</code>.
+    </p>
+
+    <pre><code><span class="kw">class</span> <span class="typ">SearchResult</span>:
+    text:        <span class="typ">str</span>          <span class="cmt"># chunk text</span>
+    section:     <span class="typ">str</span>          <span class="cmt"># document section heading</span>
+    model_names: <span class="typ">list</span>[<span class="typ">str</span>]   <span class="cmt"># equipment models this chunk covers</span>
+    page_start:  <span class="typ">int</span>          <span class="cmt"># first page in source PDF</span>
+    score:       <span class="typ">float</span>        <span class="cmt"># hybrid retrieval score (higher = more relevant)</span>
+    source_pdf:  <span class="typ">str</span>          <span class="cmt"># PDF filename — used in [source_pdf, p.PAGE] citations</span></code></pre>
+
+    <h3>AccessoryResult</h3>
+    <p>Returned by <code>AccessoryRetriever.search()</code>; serialised into <code>AgentState.recommended_accessories</code> by <code>find_accessories</code>.</p>
+    <pre><code><span class="kw">class</span> <span class="typ">AccessoryResult</span>:
+    name:        <span class="typ">str</span>          <span class="cmt"># product title</span>
+    sku:         <span class="typ">str</span> | <span class="kw">None</span>  <span class="cmt"># part/SKU number</span>
+    product_url: <span class="typ">str</span>          <span class="cmt"># canonical product URL</span>
+    image_url:   <span class="typ">str</span> | <span class="kw">None</span>  <span class="cmt"># primary image URL</span>
+    category:    <span class="typ">str</span> | <span class="kw">None</span>  <span class="cmt"># breadcrumb category</span>
+    score:       <span class="typ">float</span>        <span class="cmt"># RRF score; 0.015 threshold applied before returning</span></code></pre>
+
+    <h3>Citation Format</h3>
+    <p>
+      <code>generate_response</code> prepends each chunk with a citation tag before inserting
+      it into the synthesis prompt. The LLM is instructed to repeat this tag inline:
+    </p>
+    <pre><code><span class="cmt"># Tag format</span>
+tag = f<span class="str">"[{chunk['source_pdf']}, p.{chunk['page_start']}]"</span>
+
+<span class="cmt"># Example citation in answer</span>
+<span class="str">"Change the oil every 50 hours [769-27092.pdf, p.25]."</span></code></pre>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       14. ENVIRONMENT VARIABLES
+  ══════════════════════════════════════════════════════════ -->
+  <section id="env-vars">
+    <h2><span class="num">§ 14</span>Environment Variables</h2>
+
+    <p>
+      All variables use the <code>CUBCADET_</code> prefix, resolved via
+      <code>pydantic-settings</code> with <code>env_prefix="CUBCADET_"</code>.
+      Source: <code>src/cubcadet/config.py</code> (<code>class Settings</code>).
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Variable</th><th>Default</th><th>Required</th><th>Consumer</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="env-key">CUBCADET_ANTHROPIC_API_KEY</span></td>
+          <td><code>""</code></td>
+          <td><span class="pill pill-req">Required</span></td>
+          <td>API / Agent</td>
+          <td>Anthropic API key for Claude Sonnet 4.6 calls. Must start with <code>sk-ant-</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">CUBCADET_API_BASE_URL</span></td>
+          <td><code>http://localhost:8000</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>Gradio UI</td>
+          <td>Base URL of the FastAPI backend. In Docker: <code>http://api:8000</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">CUBCADET_QDRANT_PATH</span></td>
+          <td><code>qdrant_data/</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>RAGRetriever, RAGIndexer</td>
+          <td>Local filesystem path for embedded Qdrant. Used when <code>CUBCADET_QDRANT_URL</code> is empty.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">CUBCADET_QDRANT_URL</span></td>
+          <td><code>""</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>RAGRetriever, RAGIndexer</td>
+          <td>HTTP URL for Qdrant server mode (e.g. <code>http://qdrant:6333</code>). When set, overrides local path mode.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">CUBCADET_QDRANT_COLLECTION</span></td>
+          <td><code>cubcadet_manuals</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>RAGRetriever, RAGIndexer</td>
+          <td>Qdrant collection name for manual chunks.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">CUBCADET_ACCESSORIES_COLLECTION</span></td>
+          <td><code>cubcadet_accessories</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>AccessoryRetriever, AccessoryIndexer</td>
+          <td>Qdrant collection name for scraped accessory products.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">CUBCADET_DB_URL</span></td>
+          <td><code>sqlite:///cubcadet.db</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>Ingestion pipeline</td>
+          <td>SQLAlchemy database URL. In Docker: <code>mysql+pymysql://user:pass@mysql:3306/cubcadet</code>.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">CUBCADET_UI_HOST</span></td>
+          <td><code>127.0.0.1</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>Gradio UI</td>
+          <td>Bind address for Gradio server. Set to <code>0.0.0.0</code> in Docker so Nginx can reach it.</td>
+        </tr>
+        <tr>
+          <td><span class="env-key">CUBCADET_DATA_DIR</span></td>
+          <td><code>data/</code></td>
+          <td><span class="pill pill-opt">Optional</span></td>
+          <td>Ingestion pipeline</td>
+          <td>Root directory for downloaded PDFs and extracted content.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout info">
+      <strong>Qdrant Mode Selection</strong>
+      When <code>CUBCADET_QDRANT_URL</code> is non-empty, both <code>RAGRetriever</code> and
+      <code>RAGIndexer</code> switch to HTTP mode (<code>QdrantClient(url=...)</code>).
+      When it is empty (default), they use embedded local path mode
+      (<code>QdrantClient(path=...)</code>). This preserves the local dev workflow without
+      any code changes.
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════════════════════
+       15. SERVICE PORTS
+  ══════════════════════════════════════════════════════════ -->
+  <section id="service-ports">
+    <h2><span class="num">§ 15</span>Service Ports &amp; Start Commands</h2>
+
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Port</th><th>Start Command</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>FastAPI (dev)</td>
+          <td>8000</td>
+          <td><code>uv run uvicorn cubcadet.api.app:app --reload --port 8000</code></td>
+        </tr>
+        <tr>
+          <td>Gradio UI (dev)</td>
+          <td>7860</td>
+          <td><code>uv run python src/cubcadet/ui/app.py</code></td>
+        </tr>
+        <tr>
+          <td>Full stack (Docker)</td>
+          <td>80 (public)</td>
+          <td><code>docker compose up --build</code></td>
+        </tr>
+        <tr>
+          <td>DB init (CLI)</td>
+          <td>—</td>
+          <td><code>uv run cubcadet db init</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Docker Service Dependencies</h3>
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Depends on (healthy)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>api</code></td><td><code>mysql</code>, <code>qdrant</code></td></tr>
+        <tr><td><code>ui</code></td><td>(none — fails gracefully with ⚠️ message)</td></tr>
+        <tr><td><code>nginx</code></td><td><code>ui</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>Nginx Proxy Rules</h3>
+    <p>
+      <code>nginx/nginx.conf</code> proxies all traffic to <code>ui:7860</code> with WebSocket
+      upgrade support:
+    </p>
+    <pre><code><span class="cmt"># WebSocket support required for Gradio 4.x event queue</span>
+proxy_http_version 1.1;
+proxy_set_header Upgrade    $http_upgrade;
+proxy_set_header Connection "upgrade";</code></pre>
+
+    <hr />
+
+    <p style="font-size:12px; color: var(--muted); text-align: center; padding-top: 12px;">
+      Cub Cadet AI Maintenance Assistant · SPI v1.1 · 2026-06-25 · Internal / Confidential
+    </p>
+  </section>
+
+</main>
+
+<script>
+  // Active nav link tracking
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navLinks = document.querySelectorAll('nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const active = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-30% 0px -60% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+[project]
+name = "cubcadet"
+version = "0.1.0"
+description = "Cub Cadet AI Maintenance Assistant"
+requires-python = ">=3.12"
+dependencies = [
+    # Scraping
+    "playwright>=1.44",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.2",
+    # HTTP
+    "httpx>=0.27",
+    # PDF processing
+    "docling>=2.5",
+    "pypdf>=4.2",
+    # Database
+    "sqlalchemy>=2.0",
+    "pymysql>=1.1",
+    "alembic>=1.13",
+    # Config & CLI
+    "pydantic-settings>=2.2",
+    "typer>=0.12",
+    "rich>=13.7",
+    # Async
+    "anyio>=4.3",
+    # Logging
+    "structlog>=24.1",
+    # RAG
+    "qdrant-client[fastembed]>=1.9",
+    "anthropic>=0.29",
+    "langgraph>=0.2",
+    "langchain-anthropic>=0.3",
+    "fastapi>=0.111",
+    "uvicorn>=0.30",
+    "gradio>=4.0,<5.0",
+    "huggingface_hub>=0.20,<1.0",
+    "starlette<1.0",
+    "langsmith>=0.8.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+cubcadet = "cubcadet.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.11.21,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
